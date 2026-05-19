@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Przepisy</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0f1724;
+            --card: #0b1220;
+            --muted: #9aa4b2;
+            --accent: #ff6b6b;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-2: rgba(255, 255, 255, 0.02);
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body,
+        #root {
+            height: 100%
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, Segoe UI, Roboto, "Helvetica Neue", Arial;
+            background: linear-gradient(180deg, #071028 0%, #0b1220 100%);
+            color: #e6eef6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            padding: 28px;
+        }
+
+        .app {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header.app-header {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .brand {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .logo {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent), #ff9a9a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #111;
+            font-size: 20px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 20px
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 4px
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search {
+            display: flex;
+            gap: 8px;
+            background: var(--glass);
+            padding: 8px;
+            border-radius: 12px;
+            align-items: center;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+        }
+
+        .search input {
+            background: transparent;
+            border: 0;
+            outline: none;
+            color: inherit;
+            font-size: 14px;
+            width: 220px;
+        }
+
+        select,
+        button {
+            background: var(--glass-2);
+            color: inherit;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        button.primary {
+            background: linear-gradient(90deg, var(--accent), #ff8b8b);
+            color: #111;
+            border: none;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(255, 107, 107, 0.12);
+        }
+
+        .card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+            border-radius: 14px;
+            padding: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .meal-card {
+            overflow: hidden;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform .18s ease, box-shadow .18s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .meal-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 40px rgba(2, 6, 23, 0.6)
+        }
+
+        .meal-thumb {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            display: block
+        }
+
+        .meal-body {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1
+        }
+
+        .meal-title {
+            font-weight: 600;
+            font-size: 15px;
+            margin: 0
+        }
+
+        .meal-meta {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 40px;
+            border-radius: 12px;
+        }
+
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 60
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 900px;
+            background: linear-gradient(180deg, #071428, #0b1220);
+            border-radius: 12px;
+            padding: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            box-shadow: 0 30px 80px rgba(2, 6, 23, 0.8);
+            max-height: 90vh;
+            overflow: auto
+        }
+
+        .modal-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px
+        }
+
+        @media(min-width:880px) {
+            .modal-grid {
+                grid-template-columns: 360px 1fr
+            }
+        }
+
+        .modal-thumb {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            border-radius: 10px
+        }
+
+        .close-btn {
+            background: transparent;
+            border: 0;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 6px 8px;
+            border-radius: 8px
+        }
+
+        .ing-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 6px
+        }
+
+        .ing-list li {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 14px
+        }
+
+        footer {
+            margin-top: 22px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        @media(max-width:520px) {
+            .search input {
+                width: 120px
+            }
+
+            .logo {
+                width: 48px;
+                height: 48px;
+                font-size: 18px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+    <script>
+        const { useState, useEffect, useRef } = React;
+
+        const API_BASE = 'https://www.themealdb.com/api/json/v1/1/';
+
+        function fetchJSON(url) {
+            return fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json() });
+        }
+        function cacheGet(key, ttlMin = 30) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return null;
+                const obj = JSON.parse(raw);
+                if (Date.now() - obj.t > ttlMin * 60 * 1000) { localStorage.removeItem(key); return null }
+                return obj.v;
+            } catch { return null }
+        }
+        function cacheSet(key, val) { localStorage.setItem(key, JSON.stringify({ t: Date.now(), v: val })) }
+
+        function Header({ onSearch, onRandom, cats, areas, clearQueryOnRandom }) {
+            const [q, setQ] = useState('');
+            const [cat, setCat] = useState('');
+            const [area, setArea] = useState('');
+
+            useEffect(() => {
+                if (typeof clearQueryOnRandom === 'function') clearQueryOnRandom(() => setQ(''));
+            }, [clearQueryOnRandom]);
+
+            function doSearch() {
+                onSearch({ q: q.trim(), cat, area });
+            }
+
+            return (
+                React.createElement('header', { className: 'app-header' },
+                    React.createElement('div', { className: 'brand' },
+                        React.createElement('div', { className: 'logo' }, 'PR'),
+                        React.createElement('div', null,
+                            React.createElement('h1', null, 'Przepisy'),
+                            React.createElement('div', { className: 'subtitle' }, 'Wyszukaj, filtruj i przeglądaj przepisy')
+                        )
+                    ),
+                    React.createElement('div', { className: 'controls' },
+                        React.createElement('div', { className: 'search card' },
+                            React.createElement('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', xmlns: 'http://www.w3.org/2000/svg' },
+                                React.createElement('path', { d: 'M21 21l-4.35-4.35', stroke: '#fff', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', opacity: 0.8 }),
+                                React.createElement('circle', { cx: 11, cy: 11, r: 6, stroke: '#fff', strokeWidth: 1.6, opacity: 0.8 })
+                            ),
+                            React.createElement('input', {
+                                placeholder: 'Szukaj po nazwie',
+                                value: q,
+                                onChange: e => setQ(e.target.value),
+                                onKeyDown: e => { if (e.key === 'Enter') doSearch() }
+                            })
+                        ),
+                        React.createElement('select', { value: cat, onChange: e => setCat(e.target.value) },
+                            React.createElement('option', { value: '' }, 'Wszystkie kategorie'),
+                            cats.map(c => React.createElement('option', { key: c, value: c }, c))
+                        ),
+                        React.createElement('select', { value: area, onChange: e => setArea(e.target.value) },
+                            React.createElement('option', { value: '' }, 'Wszystkie kraje'),
+                            areas.map(a => React.createElement('option', { key: a, value: a }, a))
+                        ),
+                        React.createElement('button', { onClick: doSearch }, 'Szukaj'),
+                        React.createElement('button', { className: 'primary', onClick: () => { setQ(''); setCat(''); setArea(''); onRandom(); } }, 'Losuj')
+                    )
+                )
+            );
+        }
+
+        function MealCard({ meal, onOpen }) {
+            return (
+                React.createElement('div', { className: 'meal-card card', onClick: () => onOpen(meal.idMeal) },
+                    React.createElement('img', { className: 'meal-thumb', loading: 'lazy', src: meal.strMealThumb, alt: meal.strMeal }),
+                    React.createElement('div', { className: 'meal-body' },
+                        React.createElement('h3', { className: 'meal-title' }, meal.strMeal),
+                        React.createElement('div', { className: 'meal-meta' }, `${meal.strArea || ''} • ${meal.strCategory || ''}`)
+                    )
+                )
+            );
+        }
+
+        function Modal({ meal, onClose }) {
+            if (!meal) return null;
+            const ingredients = [];
+            for (let i = 1; i <= 20; i++) {
+                const ing = meal['strIngredient' + i];
+                const measure = meal['strMeasure' + i];
+                if (ing && ing.trim()) ingredients.push(`${ing} — ${measure || ''}`);
+            }
+            return React.createElement('div', { className: 'modal-backdrop', onClick: e => { if (e.target.className === 'modal-backdrop') onClose() } },
+                React.createElement('div', { className: 'modal-box' },
+                    React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 } },
+                        React.createElement('div', null, React.createElement('strong', null, meal.strMeal)),
+                        React.createElement('button', { className: 'close-btn', onClick: onClose }, 'Zamknij')
+                    ),
+                    React.createElement('div', { className: 'modal-grid' },
+                        React.createElement('div', null,
+                            React.createElement('img', { className: 'modal-thumb', src: meal.strMealThumb, alt: meal.strMeal }),
+                            React.createElement('div', { style: { marginTop: 10 } },
+                                React.createElement('div', { className: 'small' }, `${meal.strArea || ''} • ${meal.strCategory || ''}`),
+                                meal.strTags ? React.createElement('div', { style: { marginTop: 6, color: '#9aa4b2', fontSize: 13 } }, `Tagi: ${meal.strTags}`) : null
+                            )
+                        ),
+                        React.createElement('div', null,
+                            React.createElement('h4', null, 'Składniki'),
+                            React.createElement('ul', { className: 'ing-list' }, ingredients.map((it, idx) => React.createElement('li', { key: idx }, it))),
+                            React.createElement('h4', { style: { marginTop: 12 } }, 'Instrukcje'),
+                            React.createElement('p', { style: { whiteSpace: 'pre-wrap', lineHeight: 1.5 } }, meal.strInstructions || 'Brak instrukcji'),
+                            meal.strYoutube ? React.createElement('p', null,
+                                React.createElement('a', { href: meal.strYoutube, target: '_blank', rel: 'noopener', style: { color: 'var(--accent)' } }, 'Oglądaj na YouTube')
+                            ) : null
+                        )
+                    )
+                )
+            );
+        }
+
+        function App() {
+            const [cats, setCats] = useState([]);
+            const [areas, setAreas] = useState([]);
+            const [meals, setMeals] = useState(null);
+            const [status, setStatus] = useState('Kliknij Szukaj lub Losuj');
+            const [selectedMeal, setSelectedMeal] = useState(null);
+            const [loading, setLoading] = useState(false);
+
+            useEffect(() => { loadLists() }, []);
+
+            async function loadLists() {
+                try {
+                    const cachedCats = cacheGet('cats');
+                    if (cachedCats) { setCats(cachedCats.map(c => c.strCategory)); }
+                    else {
+                        const j = await fetchJSON(API_BASE + 'categories.php');
+                        const arr = j.categories || [];
+                        cacheSet('cats', arr);
+                        setCats(arr.map(c => c.strCategory));
+                    }
+
+                    const cachedAreas = cacheGet('areas');
+                    if (cachedAreas) { setAreas(cachedAreas.map(a => a.strArea)); }
+                    else {
+                        const j2 = await fetchJSON(API_BASE + 'list.php?a=list');
+                        const arr2 = j2.meals || [];
+                        cacheSet('areas', arr2);
+                        setAreas(arr2.map(a => a.strArea));
+                    }
+                } catch (err) {
+                    console.error(err);
+                    setStatus('Nie udało się załadować list. Sprawdź połączenie.');
+                }
+            }
+            async function handleSearch({ q, cat, area }) {
+                setLoading(true);
+                setMeals(null);
+                setStatus('Ładowanie...');
+                try {
+                    const name = q ? q.trim() : '';
+                    if (name && area) {
+                        const j = await fetchJSON(API_BASE + 'search.php?s=' + encodeURIComponent(name));
+                        const found = (j.meals || []).filter(m => (m.strArea || '').toLowerCase() === area.toLowerCase());
+                        setMeals(found.length ? found : null);
+                        setStatus(found.length ? `Znaleziono ${found.length} wyników` : 'Brak wyników dla tej nazwy w wybranym kraju');
+                        return;
+                    }
+
+                    if (name && cat) {
+                        const j = await fetchJSON(API_BASE + 'search.php?s=' + encodeURIComponent(name));
+                        const found = (j.meals || []).filter(m => (m.strCategory || '').toLowerCase() === cat.toLowerCase());
+                        setMeals(found.length ? found : null);
+                        setStatus(found.length ? `Znaleziono ${found.length} wyników` : 'Brak wyników dla tej nazwy w wybranej kategorii');
+                        return;
+                    }
+                    if (!name && area) {
+                        const j = await fetchJSON(API_BASE + 'filter.php?a=' + encodeURIComponent(area));
+                        setMeals(j.meals || null);
+                        setStatus(j.meals ? `Znaleziono ${j.meals.length} wyników` : 'Brak wyników');
+                        return;
+                    }
+
+                    if (!name && cat) {
+                        const j = await fetchJSON(API_BASE + 'filter.php?c=' + encodeURIComponent(cat));
+                        setMeals(j.meals || null);
+                        setStatus(j.meals ? `Znaleziono ${j.meals.length} wyników` : 'Brak wyników');
+                        return;
+                    }
+
+                    if (name) {
+                        const j = await fetchJSON(API_BASE + 'search.php?s=' + encodeURIComponent(name));
+                        setMeals(j.meals || null);
+                        setStatus(j.meals ? `Znaleziono ${j.meals.length} wyników` : 'Brak wyników');
+                        return;
+                    }
+
+                    setStatus('Wpisz nazwę lub wybierz filtr');
+                } catch (err) {
+                    console.error(err);
+                    setStatus('Błąd sieci. Spróbuj ponownie.');
+                } finally {
+                    setLoading(false);
+                }
+            }
+
+            async function handleRandom() {
+                setLoading(true); setMeals(null); setStatus('Ładowanie losowego przepisu...');
+                try {
+                    const j = await fetchJSON(API_BASE + 'random.php');
+                    setMeals(j.meals);
+                    setStatus(j.meals ? `Wylosowano: ${j.meals[0].strMeal}` : 'Brak wyników');
+                } catch (err) {
+                    console.error(err);
+                    setStatus('Błąd losowania.');
+                } finally { setLoading(false) }
+            }
+
+            async function openMeal(id) {
+                setSelectedMeal(null);
+                setStatus('Ładowanie szczegółów...');
+                try {
+                    const j = await fetchJSON(API_BASE + 'lookup.php?i=' + id);
+                    setSelectedMeal(j.meals[0]);
+                    setStatus('');
+                } catch (err) {
+                    console.error(err);
+                    setStatus('Błąd ładowania szczegółów.');
+                }
+            }
+
+            return React.createElement('div', { className: 'app' },
+                React.createElement(Header, { onSearch: handleSearch, onRandom: handleRandom, cats, areas }),
+                React.createElement('div', { style: { marginTop: 12 } },
+                    React.createElement('div', { className: 'card', style: { padding: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
+                        React.createElement('div', null, React.createElement('strong', null, status)),
+                        loading ? React.createElement('div', { style: { color: 'var(--muted)' } }, 'Ładowanie...') : null
+                    )
+                ),
+                React.createElement('div', { className: 'grid', style: { marginTop: 14 } },
+                    meals && meals.length ? meals.map(m => React.createElement(MealCard, { key: m.idMeal, meal: m, onOpen: openMeal })) :
+                        React.createElement('div', { className: 'card empty', style: { gridColumn: '1/-1' } }, 'Brak wyników do wyświetlenia')
+                ),
+                React.createElement('footer', null, 'TheMealDB Stronę budowal Wiktor Zajda z klasy 3pr'),
+                selectedMeal ? React.createElement(Modal, { meal: selectedMeal, onClose: () => setSelectedMeal(null) }) : null
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+    </script>
+</body>
+
+</html>
